@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Interactiva de Instalación de Panel Solar</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.55)); }
+      50% { filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.9)); }
+    }
+    .robot-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .sun-spin { transform-box: fill-box; transform-origin: center; animation: spinSlow 24s linear infinite; }
+    .drag-glow { animation: pulseGlow 2.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-50 via-amber-50/40 to-emerald-50/60 text-slate-800 antialiased selection:bg-amber-200 selection:text-slate-900" style="font-family: 'Inter', system-ui, sans-serif;">
+
+  <!-- Encabezado principal -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 text-white shadow-lg border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/30 ring-2 ring-white/20">
+          <!-- Icono SVG de sol y panel -->
+          <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="7" r="3" />
+            <path d="M12 2v1M4.9 4.9l.7.7M19.1 4.9l-.7.7M3 19l3-7h12l3 7H3z" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.5 15.5h7M12 12v7" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white leading-tight">SolarFácil <span class="text-amber-300">Pro</span></h1>
+          <p class="text-xs text-sky-200">Guía visual interactiva con piezas movibles y asistente robot</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="progressBadge" class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+          Paso 1 de 6
+        </span>
+        <button id="toggleRobotTop" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-500/30 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="8" width="16" height="12" rx="4" />
+            <circle cx="9" cy="14" r="1.5" fill="currentColor" />
+            <circle cx="15" cy="14" r="1.5" fill="currentColor" />
+            <path d="M12 4v4M9 4h6" stroke-linecap="round" />
+          </svg>
+          <span>Robot FAQ</span>
+        </button>
+      </div>
+    </div>
+    <!-- Barra de progreso -->
+    <div class="w-full h-1.5 bg-white/10">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-amber-300 via-orange-400 to-emerald-400 transition-all duration-300" style="width: 16.66%;"></div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Columna izquierda: Navegación de pasos e ilustración movible -->
+    <section class="lg:col-span-8 flex flex-col gap-5">
+
+      <!-- Selector horizontal de los 6 pasos -->
+      <nav aria-label="Pasos de instalación" class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="stepNav"></nav>
+
+      <!-- Tarjeta principal del paso activo -->
+      <article class="bg-white/95 backdrop-blur rounded-3xl border border-white shadow-xl shadow-slate-200/70 overflow-hidden ring-1 ring-slate-200/80">
+        <!-- Encabezado del paso -->
+        <div class="p-5 sm:p-6 bg-gradient-to-r from-white via-amber-50/40 to-sky-50/50 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <span id="stepTag" class="inline-block text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-gradient-to-r from-amber-200 to-yellow-100 px-3 py-1 rounded-full mb-2 shadow-xs">
+              Paso 1
+            </span>
+            <h2 id="stepTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"></h2>
+          </div>
+          <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 shadow-xs cursor-pointer select-none text-xs sm:text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:border-emerald-200 transition">
+            <input id="stepDoneCheck" type="checkbox" class="w-4 h-4 rounded accent-emerald-600" />
+            <span>Marcar completado</span>
+          </label>
+        </div>
+
+        <!-- Escenario interactivo con imagen SVG movible -->
+        <div class="p-4 sm:p-6 bg-gradient-to-b from-sky-100/70 via-white to-slate-50 border-b border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-xs sm:text-sm font-bold text-sky-900 flex items-center gap-1.5">
+              <span class="w-6 h-6 rounded-lg bg-sky-500 text-white inline-flex items-center justify-center shrink-0 shadow-xs">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span id="interactiveHint">Arrastra la pieza brillante con el dedo o el mouse para probar el paso</span>
+            </p>
+            <button id="resetStageBtn" type="button" class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-amber-50 hover:border-amber-300 shadow-xs transition">
+              ↻ Reiniciar imagen
+            </button>
+          </div>
+
+          <!-- Contenedor del SVG interactivo -->
+          <div id="stageContainer" class="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl border-2 border-sky-300/80 bg-white overflow-hidden shadow-lg shadow-sky-900/10 select-none touch-none">
+            <svg id="stageSvg" viewBox="0 0 800 450" class="w-full h-full block"></svg>
+            <!-- Insignia de estado de la interacción -->
+            <div id="stageFeedback" class="absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-md px-3.5 py-2 rounded-xl bg-slate-900/85 text-white text-xs sm:text-sm font-medium backdrop-blur-sm transition">
+              Mueve la pieza destacada hacia la zona guía.
+            </div>
+          </div>
+
+          <!-- Control deslizante adicional (inclinación del sol/panel) -->
+          <div id="extraControlWrap" class="mt-4 p-3.5 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3">
+            <label for="extraSlider" id="extraSliderLabel" class="text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap">
+              Inclinación del panel: <span id="extraSliderVal" class="text-amber-600">15°</span>
+            </label>
+            <input id="extraSlider" type="range" min="0" max="45" value="15" class="w-full accent-amber-500 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Explicación clara, materiales y tip de seguridad -->
+        <div class="p-5 sm:p-6 space-y-5">
+          <p id="stepDescription" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Qué necesitas en este paso</h3>
+              <ul id="stepTools" class="space-y-1.5 text-sm text-slate-700 list-disc list-inside"></ul>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">Consejo de seguridad</h3>
+              <p id="stepSafety" class="text-sm text-amber-900 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Botones Anterior / Siguiente -->
+          <div class="pt-2 flex items-center justify-between gap-3">
+            <button id="prevBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold disabled:opacity-40 transition">
+              ← Paso anterior
+            </button>
+            <button id="nextBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition">
+              Siguiente paso →
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Columna derecha: Robot Asistente de Preguntas Frecuentes (FAQ) -->
+    <aside id="robotPanel" class="lg:col-span-4 flex flex-col">
+      <div class="bg-white/95 backdrop-blur rounded-3xl border border-white shadow-xl shadow-sky-900/10 ring-1 ring-slate-200/80 flex flex-col h-full lg:sticky lg:top-20 overflow-hidden">
+        <!-- Cabecera del robot animado -->
+        <div class="p-4 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shrink-0 ring-2 ring-white/30 shadow-inner">
+            <svg id="robotAvatar" class="w-10 h-10 robot-float" viewBox="0 0 64 64" fill="none">
+              <line x1="32" y1="6" x2="32" y2="15" stroke="#fde047" stroke-width="4" stroke-linecap="round" />
+              <circle cx="32" cy="6" r="4.5" fill="#fde047" />
+              <rect x="12" y="15" width="40" height="32" rx="12" fill="#ffffff" />
+              <rect x="18" y="23" width="28" height="14" rx="7" fill="#0f172a" />
+              <circle class="transition-transform" cx="26" cy="30" r="3.5" fill="#38bdf8" />
+              <circle class="transition-transform" cx="38" cy="30" r="3.5" fill="#38bdf8" />
+              <path d="M25 41c3 2.5 11 2.5 14 0" stroke="#0284c7" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-extrabold leading-tight">RoboSol FAQ</h2>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/25 text-emerald-100 border border-emerald-300/40">EN LÍNEA</span>
+            </div>
+            <p class="text-xs text-sky-100 mt-0.5">Pregúntame sobre tu instalación solar</p>
+          </div>
+        </div>
+
+        <!-- Preguntas rápidas -->
+        <div class="p-3 bg-slate-50 border-b border-slate-200">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Preguntas frecuentes</p>
+          <div id="faqChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Historial del chat del robot -->
+        <div id="chatMessages" class="p-4 space-y-3 overflow-y-auto max-h-80 lg:max-h-96 flex-1 bg-white"></div>
+
+        <!-- Caja para escribir pregunta -->
+        <form id="chatForm" class="p-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
+          <input
+            id="chatInput"
+            type="text"
+            placeholder="Ej: ¿Necesito baterías o qué ángulo uso?"
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold shrink-0 transition">
+            Enviar
+          </button>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * Datos de los 6 pasos para instalar un panel solar.
+       * Cada paso define una pieza SVG arrastrable (dragX/dragY -> targetX/targetY)
+       * y un control deslizante contextual.
+       */
+      const STEPS = [
+        {
+          id: 1,
+          short: "1. Techo",
+          title: "Elegir un techo soleado y sin sombras",
+          hint: "Arrastra la nube fuera del techo para dejar pasar el sol directo.",
+          description:
+            "Antes de perforar o comprar soportes, revisa que el techo esté firme y reciba sol directo entre las 9:00 a. m. y las 3:00 p. m. Evita sombras de árboles, tanques de agua o muros vecinos, porque una sola sombra reduce bastante la producción.",
+          tools: [
+            "Brújula del celular para orientar el panel",
+            "Cinta métrica para medir el área libre",
+            "Revisión visual de tejas, losa o calamina"
+          ],
+          safety:
+            "Usa calzado antideslizante y arnés si el techo es inclinado o tiene más de un piso. Nunca subas con el techo mojado.",
+          sliderLabel: "Hora del día (movimiento del sol)",
+          sliderMin: 7,
+          sliderMax: 17,
+          sliderDefault: 12,
+          sliderUnit: ":00 h",
+          dragStart: { x: 390, y: 120 },
+          target: { x: 670, y: 95 },
+          mode: "moveAway",
+          successMsg: "¡Excelente! Sin sombras sobre el techo el panel aprovechará toda la radiación solar."
+        },
+        {
+          id: 2,
+          short: "2. Soportes",
+          title: "Fijar los rieles y anclajes impermeables",
+          hint: "Arrastra el soporte metálico hasta las marcas guía sobre el techo.",
+          description:
+            "Marca los puntos de apoyo usando la cinta métrica, perfora sobre las vigas o losa firme, aplica sellador impermeable (silicona neutra o poliuretano) y atornilla los rieles de aluminio bien nivelados.",
+          tools: [
+            "Taladro percutor y brocas adecuadas",
+            "Rieles de aluminio y pernos inoxidables",
+            "Sellador impermeable para exteriores"
+          ],
+          safety:
+            "Revisa que no pasen tuberías ni cables ocultos antes de taladrar. Sella cada perforación para evitar filtraciones de lluvia.",
+          sliderLabel: "Inclinación del soporte",
+          sliderMin: 5,
+          sliderMax: 40,
+          sliderDefault: 15,
+          sliderUnit: "°",
+          dragStart: { x: 155, y: 145 },
+          target: { x: 400, y: 278 },
+          mode: "snapTo",
+          successMsg: "¡Perfecto! El soporte quedó alineado y sellado sobre el techo."
+        },
+        {
+          id: 3,
+          short: "3. Panel",
+          title: "Montar y sujetar el panel solar en los rieles",
+          hint: "Arrastra el panel solar hacia el centro de los rieles para asegurarlo.",
+          description:
+            "Con ayuda de otra persona, apoya el panel solar sobre los rieles de aluminio. Coloca las grapas laterales y centrales y ajústalas con firmeza sin apretar en exceso para no dañar el marco.",
+          tools: [
+            "Panel solar fotovoltaico",
+            "Grapas (clamps) intermedias y finales",
+            "Llave Allen o dado hexagonal"
+          ],
+          safety:
+            "Un panel solar genera voltaje apenas recibe luz. Cubre el vidrio con un cartón mientras lo manipulas y conéctalo al final.",
+          sliderLabel: "Ángulo final del panel",
+          sliderMin: 5,
+          sliderMax: 45,
+          sliderDefault: 15,
+          sliderUnit: "°",
+          dragStart: { x: 150, y: 125 },
+          target: { x: 400, y: 235 },
+          mode: "snapTo",
+          successMsg: "¡Listo! El panel está firme sobre la estructura de aluminio."
+        },
+        {
+          id: 4,
+          short: "4. Cables",
+          title: "Conectar cables solares MC4 (+ y −)",
+          hint: "Arrastra el conector rojo (+) hasta encajarlo con la entrada del cable.",
+          description:
+            "Usa cable solar con protección UV (normalmente 4 mm² o 6 mm²). Respeta siempre la polaridad positivo (+) con positivo y negativo (−) con negativo, y presiona los conectores MC4 hasta escuchar un clic.",
+          tools: [
+            "Cable solar rojo (+) y negro (−) con filtro UV",
+            "Conectores MC4 y llave de apriete",
+            "Tubo corrugado o canaleta exterior"
+          ],
+          safety:
+            "Nunca desconectes un conector MC4 mientras el sistema esté entregando corriente. Apaga primero el interruptor DC.",
+          sliderLabel: "Longitud estimada del cable",
+          sliderMin: 2,
+          sliderMax: 25,
+          sliderDefault: 8,
+          sliderUnit: " m",
+          dragStart: { x: 185, y: 230 },
+          target: { x: 495, y: 230 },
+          mode: "snapTo",
+          successMsg: "¡Clic seguro! Polaridad verificada y conector MC4 acoplado."
+        },
+        {
+          id: 5,
+          short: "5. Controlador",
+          title: "Conectar controlador, batería e inversor",
+          hint: "Arrastra el controlador solar hacia su espacio en el tablero interior.",
+          description:
+            "En un lugar seco y ventilado, instala el controlador de carga y el inversor. Si usas batería, conecta PRIMERO la batería al controlador para que reconozca el voltaje (12 V, 24 V o 48 V) y DESPUÉS el panel solar.",
+          tools: [
+            "Controlador de carga (MPPT o PWM)",
+            "Inversor de corriente (12/24/48 V a 220 V)",
+            "Llaves térmicas DC y fusibles de protección"
+          ],
+          safety:
+            "Respeta el orden de conexión: 1) Batería, 2) Panel solar, 3) Consumos. Al apagar, hazlo en orden inverso.",
+          sliderLabel: "Nivel de carga de la batería",
+          sliderMin: 20,
+          sliderMax: 100,
+          sliderDefault: 75,
+          sliderUnit: "%",
+          dragStart: { x: 165, y: 230 },
+          target: { x: 400, y: 225 },
+          mode: "snapTo",
+          successMsg: "¡Muy bien! El controlador quedó ubicado en zona seca y ventilada."
+        },
+        {
+          id: 6,
+          short: "6. Prueba",
+          title: "Encender protecciones y probar el sistema",
+          hint: "Arrastra la palanca del interruptor hacia arriba para activar la energía.",
+          description:
+            "Verifica que todas las bornas estén bien ajustadas y la puesta a tierra conectada. Sube primero la llave de batería, luego la del panel solar y por último enciende el inversor para comprobar el voltaje de salida.",
+          tools: [
+            "Multímetro digital para medir voltaje",
+            "Varilla y cable de puesta a tierra",
+            "Etiquetas de advertencia solar"
+          ],
+          safety:
+            "Si notas calor en un cable, olor extraño o chispas, baja inmediatamente las llaves térmicas y revisa la polaridad.",
+          sliderLabel: "Potencia solar recibida",
+          sliderMin: 10,
+          sliderMax: 100,
+          sliderDefault: 85,
+          sliderUnit: "%",
+          dragStart: { x: 395, y: 275 },
+          target: { x: 395, y: 170 },
+          mode: "snapTo",
+          successMsg: "¡Sistema operativo! Tu panel solar ya está generando energía limpia."
+        }
+      ];
+
+      /**
+       * Base de conocimiento del robot RoboSol FAQ.
+       */
+      const FAQS = [
+        {
+          q: "¿Qué inclinación pongo?",
+          keywords: ["angulo", "ángulo", "inclinacion", "inclinación", "grados", "orientacion", "orientación"],
+          a: "Como regla práctica, usa una inclinación parecida a la latitud de tu ciudad (por ejemplo, entre 10° y 15° en zonas cercanas al ecuador como el norte de Perú), dejando al menos 10° para que la lluvia limpie el polvo."
+        },
+        {
+          q: "¿Necesito baterías?",
+          keywords: ["bateria", "batería", "baterias", "baterías", "noche", "apagon", "apagón"],
+          a: "Solo si quieres guardar energía para la noche o cortes de luz (sistema aislado o híbrido). Si solo buscas bajar el recibo durante el día con red eléctrica, puedes usar un sistema conectado a red (on-grid) sin baterías."
+        },
+        {
+          q: "¿Qué cable debo usar?",
+          keywords: ["cable", "cables", "grosor", "mm", "mc4", "conector"],
+          a: "Usa cable solar fotovoltaico con doble aislamiento y protección UV (habitualmente de 4 mm² o 6 mm² para tramos cortos) junto con conectores MC4 originales bien prensados."
+        },
+        {
+          q: "¿Qué conecto primero?",
+          keywords: ["orden", "primero", "controlador", "inversor", "conectar", "encender"],
+          a: "En sistemas con batería, conecta SIEMPRE primero la batería al controlador de carga para que detecte el voltaje (12 V, 24 V o 48 V) y recién después conecta el panel solar."
+        },
+        {
+          q: "¿Cómo se limpia el panel?",
+          keywords: ["limpiar", "limpieza", "polvo", "agua", "mantenimiento", "lavar"],
+          a: "Límpialo temprano en la mañana o al atardecer (cuando el vidrio esté frío) usando agua limpia y un paño o esponja suave. Evita detergentes abrasivos y agua helada sobre el vidrio caliente."
+        },
+        {
+          q: "¿Puedo instalarlo solo?",
+          keywords: ["solo", "ayuda", "seguridad", "riesgo", "electricista", "permiso"],
+          a: "Para subir y sujetar el panel siempre trabaja entre al menos dos personas por peso y viento. Además, la conexión al tablero principal de la casa debe revisarla un técnico electricista calificado."
+        }
+      ];
+
+      // Estado de la aplicación
+      let currentStepIndex = 0;
+      const completedSteps = new Set();
+      let dragPos = { x: STEPS[0].dragStart.x, y: STEPS[0].dragStart.y };
+      let sliderVal = STEPS[0].sliderDefault;
+      let stepSolved = false;
+      let isDragging = false;
+
+      // Referencias del DOM
+      const stepNav = document.getElementById("stepNav");
+      const progressBadge = document.getElementById("progressBadge");
+      const progressBar = document.getElementById("progressBar");
+      const stepTag = document.getElementById("stepTag");
+      const stepTitle = document.getElementById("stepTitle");
+      const stepDoneCheck = document.getElementById("stepDoneCheck");
+      const interactiveHint = document.getElementById("interactiveHint");
+      const resetStageBtn = document.getElementById("resetStageBtn");
+      const stageSvg = document.getElementById("stageSvg");
+      const stageFeedback = document.getElementById("stageFeedback");
+      const extraSliderLabel = document.getElementById("extraSliderLabel");
+      const extraSlider = document.getElementById("extraSlider");
+      const stepDescription = document.getElementById("stepDescription");
+      const stepTools = document.getElementById("stepTools");
+      const stepSafety = document.getElementById("stepSafety");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+
+      const robotPanel = document.getElementById("robotPanel");
+      const toggleRobotTop = document.getElementById("toggleRobotTop");
+      const faqChips = document.getElementById("faqChips");
+      const chatMessages = document.getElementById("chatMessages");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+
+      /**
+       * Renderiza los botones de navegación de los 6 pasos.
+       */
+      function renderStepNav() {
+        stepNav.innerHTML = "";
+        STEPS.forEach((step, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isActive = idx === currentStepIndex;
+          const isDone = completedSteps.has(step.id);
+          btn.className = [
+            "px-2.5 py-2 rounded-xl text-xs font-bold border transition text-center truncate",
+            isActive
+              ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+              : isDone
+                ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+          ].join(" ");
+          btn.textContent = isDone ? "✓ " + step.short : step.short;
+          btn.addEventListener("click", () => goToStep(idx));
+          stepNav.appendChild(btn);
+        });
+      }
+
+      /**
+       * Cambia al paso indicado y reinicia su pieza movible.
+       */
+      function goToStep(idx) {
+        currentStepIndex = Math.max(0, Math.min(STEPS.length - 1, idx));
+        const step = STEPS[currentStepIndex];
+        dragPos = { x: step.dragStart.x, y: step.dragStart.y };
+        sliderVal = step.sliderDefault;
+        stepSolved = false;
+
+        stepTag.textContent = `Paso ${step.id} de ${STEPS.length}`;
+        stepTitle.textContent = step.title;
+        interactiveHint.textContent = step.hint;
+        stepDescription.textContent = step.description;
+        stepSafety.textContent = step.safety;
+        stepDoneCheck.checked = completedSteps.has(step.id);
+
+        stepTools.innerHTML = "";
+        step.tools.forEach((tool) => {
+          const li = document.createElement("li");
+          li.textContent = tool;
+          stepTools.appendChild(li);
+        });
+
+        extraSlider.min = String(step.sliderMin);
+        extraSlider.max = String(step.sliderMax);
+        extraSlider.value = String(step.sliderDefault);
+        updateSliderLabel();
+
+        progressBadge.textContent = `Paso ${step.id} de ${STEPS.length}`;
+        progressBar.style.width = `${((currentStepIndex + 1) / STEPS.length) * 100}%`;
+
+        prevBtn.disabled = currentStepIndex === 0;
+        nextBtn.textContent =
+          currentStepIndex === STEPS.length - 1 ? "Volver al Paso 1 ↺" : "Siguiente paso →";
+
+        stageFeedback.textContent = "Arrastra la pieza destacada con el mouse o el dedo.";
+        stageFeedback.className =
+          "absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-md px-3.5 py-2 rounded-xl bg-slate-900/85 text-white text-xs sm:text-sm font-medium backdrop-blur-sm transition";
+
+        renderStepNav();
+        renderStageSvg();
+      }
+
+      /**
+       * Actualiza la etiqueta del deslizador de cada paso.
+       */
+      function updateSliderLabel() {
+        const step = STEPS[currentStepIndex];
+        extraSliderLabel.innerHTML = `${step.sliderLabel}: <span class="text-amber-600">${sliderVal}${step.sliderUnit}</span>`;
+      }
+
+      /**
+       * Dibuja la ilustración SVG interactiva correspondiente al paso actual.
+       */
+      function renderStageSvg() {
+        const step = STEPS[currentStepIndex];
+        const defs = `
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="62%" stop-color="#bae6fd" />
+              <stop offset="100%" stop-color="#fef9c3" />
+            </linearGradient>
+            <linearGradient id="workshopGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe" />
+              <stop offset="50%" stop-color="#f8fafc" />
+              <stop offset="100%" stop-color="#fef3c7" />
+            </linearGradient>
+            <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ea580c" />
+              <stop offset="100%" stop-color="#7c2d12" />
+            </linearGradient>
+            <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffbeb" />
+              <stop offset="100%" stop-color="#fde68a" />
+            </linearGradient>
+            <linearGradient id="solarCellGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f172a" />
+              <stop offset="50%" stop-color="#1d4ed8" />
+              <stop offset="100%" stop-color="#0284c7" />
+            </linearGradient>
+            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="1" />
+              <stop offset="55%" stop-color="#facc15" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+        `;
+        let content = defs;
+
+        if (step.id === 1) {
+          // Posición del sol según la hora del día
+          const ratio = (sliderVal - 7) / 10;
+          const sunX = 110 + ratio * 580;
+          const sunY = 165 - Math.sin(ratio * Math.PI) * 108;
+          content += `
+            <rect width="800" height="450" fill="url(#skyGrad)" />
+            <!-- Colinas y césped -->
+            <ellipse cx="180" cy="435" rx="280" ry="70" fill="#4ade80" />
+            <ellipse cx="640" cy="435" rx="300" ry="75" fill="#22c55e" />
+            <!-- Sol con halo y rayos giratorios -->
+            <circle cx="${sunX}" cy="${sunY}" r="76" fill="url(#sunGlow)" />
+            <g class="sun-spin" transform="translate(${sunX}, ${sunY})">
+              <line x1="0" y1="-54" x2="0" y2="-42" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+              <line x1="0" y1="42" x2="0" y2="54" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+              <line x1="-54" y1="0" x2="-42" y2="0" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+              <line x1="42" y1="0" x2="54" y2="0" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+              <line x1="-38" y1="-38" x2="-30" y2="-30" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+              <line x1="30" y1="30" x2="38" y2="38" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+              <line x1="38" y1="-38" x2="30" y2="-30" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+              <line x1="-30" y1="30" x2="-38" y2="38" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <circle cx="${sunX}" cy="${sunY}" r="32" fill="#fde047" stroke="#f59e0b" stroke-width="5" />
+            <!-- Haz solar hacia el techo cuando está despejado -->
+            ${stepSolved ? `<polygon points="${sunX - 24},${sunY + 28} ${sunX + 24},${sunY + 28} 495,258 305,258" fill="rgba(254,240,138,0.38)" />` : ""}
+            <!-- Casa ilustrada -->
+            <polygon points="160,285 400,180 640,285" fill="url(#roofGrad)" stroke="#7c2d12" stroke-width="3" />
+            <rect x="205" y="285" width="390" height="130" rx="10" fill="url(#wallGrad)" stroke="#d97706" stroke-width="3" />
+            <rect x="248" y="318" width="76" height="58" rx="8" fill="#7dd3fc" stroke="#0284c7" stroke-width="4" />
+            <line x1="286" y1="318" x2="286" y2="376" stroke="#0284c7" stroke-width="3" />
+            <rect x="476" y="318" width="76" height="58" rx="8" fill="#7dd3fc" stroke="#0284c7" stroke-width="4" />
+            <line x1="514" y1="318" x2="514" y2="376" stroke="#0284c7" stroke-width="3" />
+            <rect x="362" y="330" width="76" height="85" rx="8" fill="#92400e" stroke="#451a03" stroke-width="3" />
+            <circle cx="424" cy="374" r="5" fill="#fde047" />
+            <!-- Zona libre de sombra -->
+            <rect x="308" y="208" width="184" height="50" rx="10" fill="${stepSolved ? "rgba(16,185,129,0.35)" : "rgba(15,23,42,0.28)"}" stroke="${stepSolved ? "#34d399" : "#fde047"}" stroke-width="3.5" stroke-dasharray="8 6" />
+            <text x="400" y="239" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">${stepSolved ? "SOL DIRECTO ✓" : "ZONA DEL PANEL"}</text>
+            <!-- Nube arrastrable -->
+            <g class="drag-glow" data-draggable="true" transform="translate(${dragPos.x}, ${dragPos.y})" style="cursor: grab;">
+              <ellipse cx="0" cy="14" rx="86" ry="34" fill="#cbd5e1" stroke="#38bdf8" stroke-width="4" />
+              <circle cx="-40" cy="-6" r="30" fill="#e2e8f0" />
+              <circle cx="8" cy="-18" r="36" fill="#f8fafc" />
+              <circle cx="48" cy="-2" r="26" fill="#e2e8f0" />
+              <text x="0" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">ARRASTRA LA NUBE</text>
+            </g>
+          `;
+        } else if (step.id === 2) {
+          const tilt = -sliderVal * 0.45;
+          content += `
+            <rect width="800" height="450" fill="url(#workshopGrad)" />
+            <!-- Vigas y techo con textura -->
+            <rect x="75" y="300" width="650" height="46" rx="12" fill="url(#roofGrad)" stroke="#7c2d12" stroke-width="3" />
+            <rect x="130" y="346" width="38" height="72" rx="6" fill="#92400e" />
+            <rect x="381" y="346" width="38" height="72" rx="6" fill="#92400e" />
+            <rect x="632" y="346" width="38" height="72" rx="6" fill="#92400e" />
+            <text x="400" y="328" text-anchor="middle" font-size="15" font-weight="800" fill="#ffedd5">Superficie del techo • Sellador impermeable aplicado</text>
+            <!-- Guía de fijación -->
+            <rect x="270" y="252" width="260" height="44" rx="10" fill="${stepSolved ? "#bbf7d0" : "#bae6fd"}" stroke="${stepSolved ? "#16a34a" : "#0284c7"}" stroke-width="3.5" stroke-dasharray="8 6" />
+            <circle cx="315" cy="296" r="9" fill="#38bdf8" stroke="#0369a1" stroke-width="3" />
+            <circle cx="485" cy="296" r="9" fill="#38bdf8" stroke="#0369a1" stroke-width="3" />
+            <text x="400" y="279" text-anchor="middle" font-size="13" font-weight="800" fill="#0c4a6e">${stepSolved ? "ANCLADO Y SELLADO ✓" : "COLOCA EL RIEL AQUÍ"}</text>
+            <!-- Riel arrastrable -->
+            <g class="drag-glow" data-draggable="true" transform="translate(${dragPos.x}, ${dragPos.y}) rotate(${tilt})" style="cursor: grab;">
+              <rect x="-120" y="-18" width="240" height="32" rx="8" fill="#334155" stroke="#fbbf24" stroke-width="4" />
+              <rect x="-92" y="14" width="20" height="22" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+              <rect x="72" y="14" width="20" height="22" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+              <text x="0" y="3" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">RIEL DE ALUMINIO</text>
+            </g>
+          `;
+        } else if (step.id === 3) {
+          const tilt = -sliderVal * 0.45;
+          content += `
+            <rect width="800" height="450" fill="url(#skyGrad)" />
+            <circle cx="690" cy="82" r="56" fill="url(#sunGlow)" />
+            <circle cx="690" cy="82" r="24" fill="#fde047" />
+            <!-- Estructura base -->
+            <line x1="245" y1="316" x2="555" y2="248" stroke="#334155" stroke-width="16" stroke-linecap="round" />
+            <line x1="290" y1="306" x2="290" y2="375" stroke="#475569" stroke-width="14" />
+            <line x1="510" y1="258" x2="510" y2="375" stroke="#475569" stroke-width="14" />
+            <rect x="110" y="370" width="580" height="34" rx="10" fill="url(#roofGrad)" />
+            <!-- Guía -->
+            <g transform="translate(400, 235) rotate(${tilt})">
+              <rect x="-144" y="-60" width="288" height="120" rx="12" fill="rgba(255,255,255,0.22)" stroke="${stepSolved ? "#10b981" : "#f59e0b"}" stroke-width="4" stroke-dasharray="10 6" />
+            </g>
+            <!-- Panel arrastrable -->
+            <g class="drag-glow" data-draggable="true" transform="translate(${dragPos.x}, ${dragPos.y}) rotate(${tilt})" style="cursor: grab;">
+              <rect x="-138" y="-56" width="276" height="112" rx="12" fill="url(#solarCellGrad)" stroke="#f8fafc" stroke-width="8" />
+              <line x1="-69" y1="-52" x2="-69" y2="52" stroke="#7dd3fc" stroke-width="2" />
+              <line x1="0" y1="-52" x2="0" y2="52" stroke="#7dd3fc" stroke-width="2" />
+              <line x1="69" y1="-52" x2="69" y2="52" stroke="#7dd3fc" stroke-width="2" />
+              <line x1="-134" y1="-18" x2="134" y2="-18" stroke="#7dd3fc" stroke-width="2" />
+              <line x1="-134" y1="18" x2="134" y2="18" stroke="#7dd3fc" stroke-width="2" />
+              <polygon points="-110,-46 -55,-46 -95,46 -128,46" fill="rgba(255,255,255,0.12)" />
+              <rect x="-64" y="-13" width="128" height="26" rx="6" fill="rgba(15,23,42,0.72)" />
+              <text x="0" y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#fde047">PANEL SOLAR</text>
+            </g>
+          `;
+        } else if (step.id === 4) {
+          content += `
+            <rect width="800" height="450" fill="url(#workshopGrad)" />
+            <!-- Cable negativo informativo -->
+            <line x1="115" y1="128" x2="685" y2="128" stroke="#0f172a" stroke-width="14" stroke-linecap="round" />
+            <rect x="348" y="102" width="104" height="50" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="3" />
+            <text x="400" y="133" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">MC4 (−)</text>
+            <!-- Cable positivo receptor -->
+            <line x1="510" y1="234" x2="690" y2="234" stroke="#dc2626" stroke-width="14" stroke-linecap="round" />
+            <rect x="462" y="204" width="104" height="60" rx="12" fill="${stepSolved ? "#16a34a" : "#fee2e2"}" stroke="${stepSolved ? "#15803d" : "#dc2626"}" stroke-width="4" />
+            <text x="514" y="239" text-anchor="middle" font-size="14" font-weight="800" fill="${stepSolved ? "#ffffff" : "#991b1b"}">${stepSolved ? "CLIC ✓" : "ENTRADA +"}</text>
+            <!-- Conector arrastrable -->
+            <g class="drag-glow" data-draggable="true" transform="translate(${dragPos.x}, ${dragPos.y})" style="cursor: grab;">
+              <line x1="-115" y1="0" x2="-38" y2="0" stroke="#dc2626" stroke-width="14" stroke-linecap="round" />
+              <rect x="-44" y="-28" width="96" height="56" rx="12" fill="#dc2626" stroke="#fde047" stroke-width="4" />
+              <text x="4" y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">MC4 (+)</text>
+            </g>
+            <rect x="235" y="318" width="330" height="44" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5" />
+            <text x="400" y="345" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Tramo estimado: ${sliderVal} m de cable solar UV</text>
+          `;
+        } else if (step.id === 5) {
+          content += `
+            <rect width="800" height="450" fill="url(#workshopGrad)" />
+            <!-- Tablero interior -->
+            <rect x="120" y="68" width="560" height="314" rx="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="4" />
+            <line x1="470" y1="225" x2="525" y2="225" stroke="#16a34a" stroke-width="8" stroke-linecap="round" />
+            <!-- Batería a la derecha -->
+            <rect x="525" y="158" width="118" height="134" rx="14" fill="#0f172a" stroke="#334155" stroke-width="3" />
+            <rect x="556" y="146" width="56" height="12" rx="4" fill="#64748b" />
+            <rect x="545" y="256" width="78" height="18" rx="5" fill="#22c55e" />
+            <text x="584" y="206" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">BATERÍA</text>
+            <text x="584" y="232" text-anchor="middle" font-size="18" font-weight="800" fill="#4ade80">${sliderVal}%</text>
+            <!-- Guía del controlador -->
+            <rect x="326" y="152" width="146" height="146" rx="16" fill="${stepSolved ? "#bbf7d0" : "#bae6fd"}" stroke="${stepSolved ? "#16a34a" : "#0284c7"}" stroke-width="4" stroke-dasharray="8 6" />
+            <text x="399" y="230" text-anchor="middle" font-size="13" font-weight="800" fill="#0c4a6e">${stepSolved ? "LISTO ✓" : "CONTROLADOR"}</text>
+            <!-- Controlador arrastrable -->
+            <g class="drag-glow" data-draggable="true" transform="translate(${dragPos.x}, ${dragPos.y})" style="cursor: grab;">
+              <rect x="-66" y="-66" width="132" height="132" rx="16" fill="#0284c7" stroke="#fde047" stroke-width="4" />
+              <rect x="-42" y="-36" width="84" height="40" rx="8" fill="#0f172a" />
+              <text x="0" y="-11" text-anchor="middle" font-size="14" font-weight="800" fill="#38bdf8">MPPT</text>
+              <text x="0" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">ARRASTRAR</text>
+            </g>
+          `;
+        } else {
+          const watts = Math.round((sliderVal / 100) * 450);
+          content += `
+            <rect width="800" height="450" fill="${stepSolved ? "#d1fae5" : "url(#workshopGrad)"}" />
+            <!-- Caja de llave térmica -->
+            <rect x="295" y="88" width="196" height="264" rx="22" fill="#0f172a" stroke="#475569" stroke-width="5" />
+            <rect x="352" y="138" width="84" height="164" rx="14" fill="#1e293b" />
+            <text x="394" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="${stepSolved ? "#4ade80" : "#fde047"}">${stepSolved ? "ON • ACTIVO" : "OFF • SUBIR"}</text>
+            <!-- Palanca arrastrable -->
+            <g class="drag-glow" data-draggable="true" transform="translate(${dragPos.x}, ${dragPos.y})" style="cursor: grab;">
+              <rect x="-48" y="-24" width="96" height="48" rx="12" fill="${stepSolved ? "#22c55e" : "#f59e0b"}" stroke="#ffffff" stroke-width="4" />
+              <text x="0" y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${stepSolved ? "ON" : "SUBIR ↑"}</text>
+            </g>
+            <!-- Indicador de potencia -->
+            <rect x="524" y="158" width="206" height="124" rx="18" fill="#ffffff" stroke="${stepSolved ? "#10b981" : "#cbd5e1"}" stroke-width="4" />
+            <text x="627" y="202" text-anchor="middle" font-size="12" font-weight="800" fill="#64748b">GENERACIÓN ACTUAL</text>
+            <text x="627" y="250" text-anchor="middle" font-size="34" font-weight="800" fill="${stepSolved ? "#059669" : "#94a3b8"}">${stepSolved ? watts + " W" : "0 W"}</text>
+          `;
+        }
+
+        stageSvg.innerHTML = content;
+      }
+
+      /**
+       * Convierte coordenadas de pantalla (mouse/touch) al viewBox 800x450 del SVG.
+       */
+      function getSvgCoords(clientX, clientY) {
+        const rect = stageSvg.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * 800;
+        const y = ((clientY - rect.top) / rect.height) * 450;
+        return {
+          x: Math.max(55, Math.min(745, x)),
+          y: Math.max(50, Math.min(400, y))
+        };
+      }
+
+      /**
+       * Verifica si la pieza arrastrable completó el objetivo del paso.
+       */
+      function checkStepGoal() {
+        const step = STEPS[currentStepIndex];
+        const dist = Math.hypot(dragPos.x - step.target.x, dragPos.y - step.target.y);
+        const solvedNow = step.mode === "moveAway" ? dragPos.x > 565 || dragPos.x < 225 : dist < 58;
+
+        if (solvedNow && !stepSolved) {
+          stepSolved = true;
+          if (step.mode === "snapTo") {
+            dragPos = { x: step.target.x, y: step.target.y };
+          }
+          completedSteps.add(step.id);
+          stepDoneCheck.checked = true;
+          stageFeedback.textContent = step.successMsg;
+          stageFeedback.className =
+            "absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-md px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow transition";
+          renderStepNav();
+          renderStageSvg();
+        }
+      }
+
+      // Eventos de arrastre (mouse y touch mediante Pointer Events)
+      stageSvg.addEventListener("pointerdown", (e) => {
+        const target = e.target.closest("[data-draggable='true']");
+        if (!target) return;
+        isDragging = true;
+        stageSvg.setPointerCapture(e.pointerId);
+      });
+
+      stageSvg.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        dragPos = getSvgCoords(e.clientX, e.clientY);
+        renderStageSvg();
+        checkStepGoal();
+      });
+
+      function stopDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        checkStepGoal();
+      }
+      stageSvg.addEventListener("pointerup", stopDrag);
+      stageSvg.addEventListener("pointercancel", stopDrag);
+
+      // Eventos de controles de paso
+      extraSlider.addEventListener("input", () => {
+        sliderVal = Number(extraSlider.value);
+        updateSliderLabel();
+        renderStageSvg();
+      });
+
+      resetStageBtn.addEventListener("click", () => {
+        const step = STEPS[currentStepIndex];
+        dragPos = { x: step.dragStart.x, y: step.dragStart.y };
+        stepSolved = false;
+        stageFeedback.textContent = "Imagen reiniciada. Vuelve a mover la pieza destacada.";
+        renderStageSvg();
+      });
+
+      stepDoneCheck.addEventListener("change", () => {
+        const step = STEPS[currentStepIndex];
+        if (stepDoneCheck.checked) {
+          completedSteps.add(step.id);
+        } else {
+          completedSteps.delete(step.id);
+        }
+        renderStepNav();
+      });
+
+      prevBtn.addEventListener("click", () => goToStep(currentStepIndex - 1));
+      nextBtn.addEventListener("click", () => {
+        if (currentStepIndex === STEPS.length - 1) {
+          goToStep(0);
+        } else {
+          goToStep(currentStepIndex + 1);
+        }
+      });
+
+      // Botón superior para desplazarse al robot en pantallas pequeñas
+      toggleRobotTop.addEventListener("click", () => {
+        robotPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        chatInput.focus();
+      });
+
+      /**
+       * Agrega un mensaje al chat de RoboSol FAQ.
+       */
+      function addMessage(text, sender) {
+        const bubble = document.createElement("div");
+        const isBot = sender === "bot";
+        bubble.className = isBot
+          ? "p-3 rounded-2xl rounded-tl-sm bg-sky-50 border border-sky-100 text-slate-800 text-xs sm:text-sm leading-relaxed"
+          : "p-3 rounded-2xl rounded-tr-sm bg-slate-900 text-white text-xs sm:text-sm leading-relaxed ml-6";
+        bubble.textContent = text;
+        chatMessages.appendChild(bubble);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      /**
+       * Responde preguntas del usuario buscando coincidencias en FAQS.
+       */
+      function answerQuestion(rawQuestion) {
+        const clean = rawQuestion.trim();
+        if (!clean) return;
+        addMessage(clean, "user");
+
+        const lower = clean.toLowerCase();
+        const match = FAQS.find((item) =>
+          item.keywords.some((kw) => lower.includes(kw))
+        );
+
+        const reply = match
+          ? match.a
+          : "Buena pregunta. Para una instalación segura recuerda: 1) techo sin sombras, 2) fijaciones selladas, 3) cable solar UV con conectores MC4, 4) conectar primero la batería al controlador y 5) usar llaves térmicas DC y puesta a tierra. Toca cualquiera de los botones de arriba para ver detalles rápidos.";
+
+        window.setTimeout(() => addMessage(reply, "bot"), 180);
+      }
+
+      // Renderiza los botones de preguntas frecuentes del robot
+      FAQS.forEach((faq) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className =
+          "px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-xs font-medium text-slate-700 transition";
+        chip.textContent = faq.q;
+        chip.addEventListener("click", () => answerQuestion(faq.q));
+        faqChips.appendChild(chip);
+      });
+
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        answerQuestion(chatInput.value);
+        chatInput.value = "";
+      });
+
+      // Inicialización
+      addMessage(
+        "¡Hola! Soy RoboSol. Toca una pregunta frecuente arriba o escríbeme tu duda sobre inclinación, cables, baterías o seguridad.",
+        "bot"
+      );
+      goToStep(0);
+    })();
+  </script>
+</body>
+</html>
